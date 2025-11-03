@@ -4,9 +4,13 @@ from typing import List, Dict, Any
 import google.generativeai as genai
 from config import settings
 import uuid
+from sentence_transformers import SentenceTransformer
 
-# Configure Gemini
+# Configure Gemini (for other tasks, not embeddings)
 genai.configure(api_key=settings.gemini_api_key)
+
+# Initialize local embedding model (free, no API calls)
+embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
 
 # Global client
 qdrant_client = None
@@ -33,23 +37,15 @@ async def init_vector_db():
 
 
 def get_embedding(text: str) -> List[float]:
-    """Generate embedding using Gemini"""
-    result = genai.embed_content(
-        model=settings.embedding_model,
-        content=text,
-        task_type="retrieval_document"
-    )
-    return result['embedding']
+    """Generate embedding using local model (free, no API calls)"""
+    embedding = embedding_model.encode(text, convert_to_tensor=False)
+    return embedding.tolist()
 
 
 def get_query_embedding(text: str) -> List[float]:
-    """Generate query embedding using Gemini"""
-    result = genai.embed_content(
-        model=settings.embedding_model,
-        content=text,
-        task_type="retrieval_query"
-    )
-    return result['embedding']
+    """Generate query embedding using local model (free, no API calls)"""
+    embedding = embedding_model.encode(text, convert_to_tensor=False)
+    return embedding.tolist()
 
 
 async def add_chunks_to_vectorstore(chunks: List[Dict[str, Any]]) -> int:
@@ -102,16 +98,16 @@ async def search_similar_chunks(query: str, limit: int = 5) -> List[Dict[str, An
     return results
 
 
-async def get_chunks_for_topic(topic: str, threshold: float = 0.5, limit: int = 10) -> Dict[str, Any]:
+async def get_chunks_for_topic(topic: str, threshold: float = 0.2, limit: int = 10) -> Dict[str, Any]:
     """Get relevant chunks for a syllabus topic"""
     chunks = await search_similar_chunks(topic, limit=limit)
     
-    # Filter by threshold
+    # Filter by threshold (lowered for local embeddings model)
     relevant_chunks = [c for c in chunks if c['score'] >= threshold]
     
     # Calculate confidence
     avg_score = sum(c['score'] for c in relevant_chunks) / len(relevant_chunks) if relevant_chunks else 0
-    has_sufficient_content = len(relevant_chunks) >= 3 and avg_score >= 0.6
+    has_sufficient_content = len(relevant_chunks) >= 1 and avg_score >= 0.2
     
     return {
         "topic": topic,

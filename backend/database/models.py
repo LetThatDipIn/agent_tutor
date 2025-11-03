@@ -84,7 +84,7 @@ class SessionHistory(Base):
     __tablename__ = "session_history"
     
     id = Column(Integer, primary_key=True, index=True)
-    session_id = Column(String, unique=True, index=True)
+    session_id = Column(String, index=True)  # Removed unique=True to allow multiple messages per session
     user_id = Column(Integer, ForeignKey("users.id"))
     topic = Column(String, nullable=False)
     question = Column(Text)

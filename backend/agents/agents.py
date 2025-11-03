@@ -9,7 +9,7 @@ class PlannerAgent:
     """Agent that creates lesson plans from syllabus topics"""
     
     def __init__(self):
-        self.model = genai.GenerativeModel('gemini-pro')
+        self.model = genai.GenerativeModel('gemini-2.0-flash')
     
     async def create_lesson_plan(self, topics: List[str], context_chunks: Dict[str, List[str]]) -> List[Dict[str, Any]]:
         """Create a sequential lesson plan"""
@@ -75,7 +75,7 @@ class TeachingAgent:
     """Agent that teaches topics interactively"""
     
     def __init__(self):
-        self.model = genai.GenerativeModel('gemini-pro')
+        self.model = genai.GenerativeModel('gemini-2.0-flash')
     
     async def teach_topic(
         self,
@@ -143,7 +143,7 @@ class QuizAgent:
     """Agent that generates and evaluates quizzes"""
     
     def __init__(self):
-        self.model = genai.GenerativeModel('gemini-pro')
+        self.model = genai.GenerativeModel('gemini-2.0-flash')
     
     async def generate_quiz(
         self,
@@ -261,7 +261,7 @@ class EvaluationAgent:
     """Agent that evaluates overall student performance"""
     
     def __init__(self):
-        self.model = genai.GenerativeModel('gemini-pro')
+        self.model = genai.GenerativeModel('gemini-2.0-flash')
     
     async def analyze_performance(
         self,

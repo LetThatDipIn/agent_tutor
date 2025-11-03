@@ -26,8 +26,8 @@ class Settings(BaseSettings):
     
     # Vector store
     collection_name: str = "documents"
-    embedding_model: str = "models/embedding-001"
-    vector_size: int = 768
+    embedding_model: str = "all-MiniLM-L6-v2"  # Local model (free, no API calls)
+    vector_size: int = 384  # all-MiniLM-L6-v2 uses 384 dimensions
     
     # Chunking
     chunk_size: int = 400

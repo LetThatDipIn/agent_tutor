@@ -60,26 +60,35 @@ async def teach_topic(
 ):
     """Interactive teaching session"""
     
-    # Get relevant chunks for topic
-    result = await get_chunks_for_topic(request.topic, limit=5)
-    
-    if not result['chunks_data']:
-        raise HTTPException(
-            status_code=404,
-            detail="No content found for this topic. Please upload relevant documents."
-        )
-    
-    chunks_text = [c['text'] for c in result['chunks_data']]
-    
     # Generate session ID if new session
     session_id = request.session_id or str(uuid.uuid4())
     
-    # Get teaching response
-    response = await teaching_agent.teach_topic(
-        topic=request.topic,
-        chunks=chunks_text,
-        user_message=request.user_message
-    )
+    try:
+        # Get relevant chunks for topic
+        result = await get_chunks_for_topic(request.topic, limit=5)
+        
+        if not result['chunks_data']:
+            # For follow-up questions without chunks, still provide response
+            chunks_text = []
+        else:
+            chunks_text = [c['text'] for c in result['chunks_data']]
+    except Exception as e:
+        # If vector search fails, continue without chunks
+        chunks_text = []
+    
+    # Get teaching response (works with or without chunks)
+    try:
+        response = await teaching_agent.teach_topic(
+            topic=request.topic,
+            chunks=chunks_text,
+            user_message=request.user_message
+        )
+    except Exception as e:
+        # Provide fallback response if Gemini API fails
+        response = {
+            "message": f"I'd be happy to help with {request.topic}. {request.user_message if request.user_message else 'What would you like to know?'}",
+            "follow_up_question": "What specific aspect would you like to explore further?"
+        }
     
     # Save to history
     if request.user_message:
